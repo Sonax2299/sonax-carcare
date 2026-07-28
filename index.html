@@ -1,37 +1,239 @@
-<!DOCTYPE html>
-<html lang="ko">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>소낙스카케어 석사점</title>
+<div class="card">
 
-<style>
-body{
-margin:0;
-font-family:Arial,sans-serif;
-background:#111;
-color:white;
+<h3>🚗 자주 찾는 차량</h3>
+
+<div class="quickCars">
+
+<button onclick="quickSearch('GV80')">GV80</button>
+
+<button onclick="quickSearch('G80')">G80</button>
+
+<button onclick="quickSearch('카니발')">카니발</button>
+
+<button onclick="quickSearch('팰리세이드')">팰리세이드</button>
+
+<button onclick="quickSearch('아반떼')">아반떼</button>
+
+<button onclick="quickSearch('쏘렌토')">쏘렌토</button>
+
+</div>
+
+</div>
+
+<div class="card">
+
+<h3>📋 오늘 접수목록</h3>
+
+<table>
+
+<thead>
+
+<tr>
+
+<th>고객명</th>
+
+<th>차량</th>
+
+<th>차량번호</th>
+
+</tr>
+
+</thead>
+
+<tbody id="history">
+
+</tbody>
+
+</table>
+
+</div>
+
+<script>
+
+const history=[];
+
+document.querySelector(".saveBtn").addEventListener("click",saveCustomer);
+
+function saveCustomer(){
+
+const name=document.getElementById("customerName").value;
+
+const phone=document.getElementById("customerPhone").value;
+
+const number=document.getElementById("customerNumber").value;
+
+const car=document.getElementById("carName").innerText;
+
+if(name==""){
+
+alert("고객명을 입력하세요.");
+
+return;
+
 }
 
-header{
-background:#FFD400;
-color:#000;
-padding:20px;
-text-align:center;
-font-size:28px;
-font-weight:bold;
+history.push({
+
+name,
+
+phone,
+
+number,
+
+car
+
+});
+
+drawHistory();
+
+alert("접수가 저장되었습니다.");
+
 }
 
-.container{
-padding:20px;
-max-width:500px;
-margin:auto;
+function drawHistory(){
+
+const tbody=document.getElementById("history");
+
+tbody.innerHTML="";
+
+history.forEach(item=>{
+
+tbody.innerHTML+=`
+
+<tr>
+
+<td>${item.name}</td>
+
+<td>${item.car}</td>
+
+<td>${item.number}</td>
+
+</tr>
+
+`;
+
+});
+
 }
 
-input{
-width:100%;
-padding:15px;
-font-size:18px;
-border-radius:10px;
-border:none;
-m...
+function quickSearch(name){
+
+for(const brand in cars){
+
+const found=cars[brand].find(c=>c.name===name);
+
+if(found){
+
+document.getElementById("brand").value=brand;
+
+changeBrand();
+
+document.getElementById("car").value=name;
+
+searchCar();
+
+return;
+
+}
+
+}
+
+}
+
+document.getElementById("customerPhone").addEventListener("input",function(){
+
+let value=this.value.replace(/[^0-9]/g,"");
+
+if(value.length>3 && value.length<=7){
+
+value=value.replace(/(\d{3})(\d+)/,"$1-$2");
+
+}else if(value.length>7){
+
+value=value.replace(/(\d{3})(\d{4})(\d+)/,"$1-$2-$3");
+
+}
+
+this.value=value;
+
+});
+
+window.onload=function(){
+
+changeBrand();
+
+}
+
+function loadHistory(){
+
+const saved=localStorage.getItem("sonaxHistory");
+
+if(saved){
+
+history.splice(0,history.length,...JSON.parse(saved));
+
+drawHistory();
+
+}
+
+}
+
+function saveLocal(){
+
+localStorage.setItem(
+
+"sonaxHistory",
+
+JSON.stringify(history)
+
+);
+
+}
+
+const oldSave=saveCustomer;
+
+saveCustomer=function(){
+
+const name=document.getElementById("customerName").value;
+const phone=document.getElementById("customerPhone").value;
+const number=document.getElementById("customerNumber").value;
+const car=document.getElementById("carName").innerText;
+
+if(name==""){
+
+alert("고객명을 입력해주세요.");
+
+return;
+
+}
+
+history.push({
+
+name,
+phone,
+number,
+car
+
+});
+
+saveLocal();
+
+drawHistory();
+
+document.getElementById("customerName").value="";
+document.getElementById("customerPhone").value="";
+document.getElementById("customerNumber").value="";
+document.getElementById("memo").value="";
+
+alert("접수가 저장되었습니다.");
+
+}
+
+loadHistory();
+
+</script>
+
+</body>
+
+</html>
+
